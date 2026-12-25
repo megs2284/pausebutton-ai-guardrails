@@ -1,0 +1,29 @@
+[
+  {
+    "timestamp": "2026-12-25T07:46:37.157696+00:00",
+    "name": "Fix typo in help-center greeting",
+    "estimated_monthly_cost_usd": 6.25,
+    "monthly_budget_usd": 100,
+    "status": "GREEN \u2014 AUTO-APPROVED",
+    "recommended_next_step": "Safe to ship with standard monitoring.",
+    "approved_by": "auto-policy"
+  },
+  {
+    "timestamp": "2026-12-25T07:46:37.157969+00:00",
+    "name": "Upgrade escalation bot to flagship model",
+    "estimated_monthly_cost_usd": 8100.0,
+    "monthly_budget_usd": 1500,
+    "status": "YELLOW \u2014 PAUSE (COST SPIKE)",
+    "recommended_next_step": "Ask human reviewer: approve $8100.0 or switch to standard-balanced.",
+    "approved_by": null
+  },
+  {
+    "timestamp": "2026-12-25T07:46:37.157973+00:00",
+    "name": "Auto-send refund summaries from chat logs",
+    "estimated_monthly_cost_usd": 144.0,
+    "monthly_budget_usd": 500,
+    "status": "RED \u2014 HOLD FOR REVIEW",
+    "recommended_next_step": "Block launch until Privacy & Support Lead sign off.",
+    "approved_by": null
+  }
+]
