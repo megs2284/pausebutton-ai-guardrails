@@ -3,93 +3,293 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PauseButton — Guardrail Receipts</title>
+  <title>PauseButton — Pre-Flight Cost, Risk &amp; Rollout Guardrails for AI Workflows</title>
   <style>
     :root {
       --bg: #070b14;
+      --bg-sidebar: #0b1120;
       --surface: #0f172a;
       --card: #131e36;
       --border: #1e2d4a;
+      --border-strong: #2c4168;
       --text: #e6edf7;
-      --muted: #8fa3c2;
+      --text-soft: #b8c6db;
+      --muted: #7f93b2;
       --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
       --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.12);
       --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
       --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --radius: 12px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #11203d 0%, var(--bg) 52%);
       color: var(--text);
       line-height: 1.55;
-      padding: 32px 20px 64px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(56, 189, 248, 0.09);
+      color: #a5e2ff;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 72px; }
+
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
     }
-    h1 { font-size: 22px; color: #fff; letter-spacing: -0.02em; }
-    .sub { font-size: 13px; color: var(--muted); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .stats {
+    .brand { display: flex; flex-direction: column; gap: 6px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0b1120;
+      letter-spacing: -0.04em;
     }
-    .stat {
+    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+    .subtitle { font-size: 13.5px; color: var(--muted); max-width: 680px; }
+    .suite-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suite-links a {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      color: var(--text-soft);
     }
-    .stat .k { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
-    .stat .v { font-family: var(--mono); font-size: 20px; font-weight: 700; color: #fff; margin-top: 2px; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+    .suite-links a:hover { border-color: var(--accent); color: #fff; text-decoration: none; }
+
+    /* Badges & Buttons */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-soft);
     }
-    button {
+    .badge.green { border-color: rgba(34,197,94,0.45); color: #86efac; background: var(--green-soft); }
+    .badge.amber { border-color: rgba(245,158,11,0.45); color: #fde68a; background: var(--amber-soft); }
+    .badge.red { border-color: rgba(239,68,68,0.45); color: #fca5a5; background: var(--red-soft); }
+    .badge.accent { border-color: rgba(56,189,248,0.45); color: var(--accent); background: var(--accent-soft); }
+
+    .btn {
       font-family: var(--font);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
       background: var(--card);
       color: var(--text);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    button.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); color: #fff; }
-    .notice {
-      background: rgba(245, 158, 11, 0.09);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 12px 14px;
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #051120; }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      font-family: var(--font);
       font-size: 13px;
-      margin-bottom: 16px;
-      display: none;
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
     }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .receipt {
+    .tab-btn:hover { color: #fff; border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Layout Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { font-size: 18px; color: #fff; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .card h3 { font-size: 14.5px; color: #fff; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: var(--text-soft); }
+    .mt-16 { margin-top: 16px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+
+    /* KPIs */
+    .kpi {
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .v { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+    /* Diagram */
+    .diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .d-node {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .d-node.hl { border-color: var(--amber); background: var(--amber-soft); color: #fef3c7; }
+    .d-arrow { color: var(--muted); font-family: var(--mono); }
+
+    /* Forms */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.8px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .field label span { font-family: var(--mono); color: var(--accent); font-weight: 500; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: #070d1a;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-soft);
+      padding: 8px 10px;
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    /* Verdict Box */
+    .verdict {
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border-strong);
+      background: #080e1c;
+      margin-bottom: 14px;
+    }
+    .verdict.allow { border-color: var(--green); background: rgba(34,197,94,0.08); }
+    .verdict.pause { border-color: var(--amber); background: rgba(245,158,11,0.08); }
+    .verdict.block { border-color: var(--red); background: rgba(239,68,68,0.08); }
+    .verdict-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .rule-hit {
+      font-size: 12.8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      color: var(--text-soft);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--card);
+      color: #fff;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td { color: var(--text-soft); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Receipts */
+    .receipt {
+      background: #080e1c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 14px 16px;
+      margin-bottom: 10px;
     }
     .receipt-top {
       display: flex;
@@ -99,171 +299,489 @@
       gap: 8px;
       margin-bottom: 6px;
     }
-    .receipt-id { font-family: var(--mono); font-size: 12.5px; color: #fff; font-weight: 600; }
-    .pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      text-transform: uppercase;
-    }
-    .pill.block, .pill.blocked, .pill.deny, .pill.denied { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
-    .pill.pause, .pill.paused, .pill.hold, .pill.hitl { color: #fde68a; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
-    .pill.allow, .pill.allowed, .pill.pass, .pill.approved { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
-    .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .receipt-id { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: #fff; }
+    .receipt-meta { font-size: 12.5px; color: var(--muted); }
     pre {
       font-family: var(--mono);
-      font-size: 12px;
-      background: #070c18;
+      font-size: 11.8px;
+      background: #050912;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 12px;
+      margin-top: 10px;
       overflow-x: auto;
       color: #cfe0f5;
+      white-space: pre-wrap;
+    }
+    .hidden { display: none; }
+
+    .notice {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245,158,11,0.4);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
       display: none;
     }
-    pre.open { display: block; }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
     <header>
-      <div>
-        <h1>PauseButton Receipts</h1>
-        <div class="sub">Pre-flight cost &amp; privacy guardrail log rendered from <code>receipts.json</code></div>
+      <div class="brand">
+        <div class="brand-row">
+          <div class="logo">||</div>
+          <div>
+            <h1>PauseButton</h1>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;">
+              <span class="badge amber">Pre-Flight Governance Gate</span>
+              <span class="badge">Zero-Backend · Local-First</span>
+            </div>
+          </div>
+        </div>
+        <p class="subtitle">
+          Org-grade pre-flight cost, privacy, and blast-radius guardrails for AI workflows. Evaluate every proposed change <em>before</em> production—and emit immutable JSON decision receipts.
+        </p>
       </div>
-      <a href="https://github.com/megs2284/pausebutton-ai-guardrails" target="_blank" rel="noopener">View on GitHub →</a>
+      <div class="suite-links">
+        <a href="https://megs2284.github.io/tokenomics-lab-for-pms/" target="_blank" rel="noopener">TokenomicsLab</a>
+        <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a>
+        <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a>
+        <a href="https://github.com/megs2284/pausebutton-ai-guardrails" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
     </header>
 
-    <div class="notice" id="notice"></div>
-
-    <div class="stats" id="stats"></div>
-
-    <div class="toolbar" id="toolbar">
-      <button class="active" data-filter="ALL">All</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">1. Concept &amp; Model</button>
+      <button class="tab-btn" data-tab="sim">2. Pre-Flight Simulator</button>
+      <button class="tab-btn" data-tab="receipts">3. Audit Receipts Ledger</button>
+      <button class="tab-btn" data-tab="rules">4. Policy Rules Engine</button>
+      <button class="tab-btn" data-tab="playbook">5. PM Rollout Playbook</button>
     </div>
 
-    <div class="list" id="list"></div>
+    <!-- TAB 1: CONCEPT & MODEL -->
+    <section class="panel active" id="panel-overview">
+      <div class="card mb-16">
+        <h2>Why Enterprise AI Rollouts Stall (and How PauseButton Fixes It)</h2>
+        <p>Most enterprise AI initiatives don't fail because the foundation model isn't smart enough. They stall in launch review because nobody can prove three things quickly: <strong>cost is capped</strong>, <strong>irreversible actions are gated</strong>, and <strong>every release leaves an auditable paper trail</strong>.</p>
+        <div class="diagram mt-16">
+          <div class="d-node">AgentCraft<br><small style="color:var(--muted);font-weight:400;">Architecture</small></div>
+          <span class="d-arrow">→</span>
+          <div class="d-node">TokenomicsLab<br><small style="color:var(--muted);font-weight:400;">Unit Economics</small></div>
+          <span class="d-arrow">→</span>
+          <div class="d-node">EvalGate<br><small style="color:var(--muted);font-weight:400;">Quality Evals</small></div>
+          <span class="d-arrow">→</span>
+          <div class="d-node">DriftLeash<br><small style="color:var(--muted);font-weight:400;">Scope &amp; Caps</small></div>
+          <span class="d-arrow">→</span>
+          <div class="d-node hl">PauseButton<br><small style="color:#fde68a;font-weight:400;">ALLOW / PAUSE / BLOCK</small></div>
+        </div>
+      </div>
+
+      <div class="grid-3 mb-16">
+        <div class="card" style="border-color:rgba(34,197,94,0.35);">
+          <span class="badge green mb-12">ALLOW</span>
+          <h3>Ship Automatically</h3>
+          <p>Low blast radius (read-only or draft), eval pass rate meets target, PII masked, budget delta within guardrails, and rollback plan verified. Emits a signed JSON receipt for audit history.</p>
+        </div>
+        <div class="card" style="border-color:rgba(245,158,11,0.4);">
+          <span class="badge amber mb-12">PAUSE</span>
+          <h3>Human Sign-Off Required</h3>
+          <p>Moderate risk—such as a 20–50% cost jump, internal state mutation (Tier 3), or borderline eval regression. Routes directly to the named approver (FinOps, Privacy, or Eng Lead) without killing momentum.</p>
+        </div>
+        <div class="card" style="border-color:rgba(239,68,68,0.4);">
+          <span class="badge red mb-12">BLOCK</span>
+          <h3>Hard Stop Before Production</h3>
+          <p>Unacceptable risk—unmasked PII leaving VPC, irreversible external actions (Tier 4) without HITL, missing rollback switch, or eval pass rate below floor. Cannot ship until remediated.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Who Uses PauseButton?</h3>
+        <div class="grid-2 mt-16">
+          <div>
+            <p><strong>Aspiring &amp; Core PMs:</strong> Learn how real AI launch gates work without needing backend infrastructure. Stress-test a proposed feature change before engineering review and bring a concrete risk receipt to the meeting.</p>
+          </div>
+          <div>
+            <p><strong>Principal / Platform PMs &amp; Leaders:</strong> Standardize release governance across dozens of AI workflows using one deterministic policy contract (FinOps + Privacy + Evals + Blast Radius) instead of ad-hoc Slack approvals.</p>
+          </div>
+        </div>
+        <div class="mt-16">
+          <button class="btn primary" onclick="switchTab('sim')">Launch Pre-Flight Simulator →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRE-FLIGHT SIMULATOR -->
+    <section class="panel" id="panel-sim">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Evaluate a Proposed AI Workflow Change</h2>
+          <p class="mb-16">Simulate a real launch ticket to see how deterministic guardrails produce an auditable decision receipt.</p>
+
+          <div class="field">
+            <label for="sName">Workflow / Change Title</label>
+            <input type="text" id="sName" value="Billing Refund Triage v2.1" />
+          </div>
+          <div class="field">
+            <label for="sType">Change Type</label>
+            <select id="sType">
+              <option value="prompt">Prompt / System Instruction Update</option>
+              <option value="model">Model Upgrade (e.g., Small → Frontier)</option>
+              <option value="tool">New Tool / API Permission Added</option>
+              <option value="autonomy">Autonomy Expansion (Draft → Auto-Execute)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sCost">Projected Monthly Spend Delta <span id="sCostVal">+18%</span></label>
+            <input type="range" id="sCost" min="0" max="100" value="18" />
+          </div>
+          <div class="field">
+            <label for="sEval">Golden Eval Pass Rate <span id="sEvalVal">96%</span></label>
+            <input type="range" id="sEval" min="70" max="100" value="96" />
+          </div>
+          <div class="field">
+            <label for="sTier">Highest Action Tier (Blast Radius)</label>
+            <select id="sTier">
+              <option value="1">Tier 1 — Read-Only (search, fetch, summarize)</option>
+              <option value="2" selected>Tier 2 — Draft / Reversible (save draft, tag)</option>
+              <option value="3">Tier 3 — Internal Mutate (update CRM, close ticket)</option>
+              <option value="4">Tier 4 — External / Irreversible (send email, refund, delete)</option>
+            </select>
+          </div>
+
+          <label class="check-row"><input type="checkbox" id="sPii" /> Processes unmasked customer PII externally</label>
+          <label class="check-row"><input type="checkbox" id="sHitl" checked /> Human-in-the-loop (HITL) gate enabled for mutations</label>
+          <label class="check-row"><input type="checkbox" id="sRollback" checked /> Kill switch &amp; rollback path tested</label>
+        </div>
+
+        <div class="card">
+          <h2>Pre-Flight Gate Verdict</h2>
+          <div id="verdictBox" class="verdict allow">
+            <div class="verdict-title" id="verdictTitle">ALLOW</div>
+            <div id="verdictSub" style="font-size:13px; color:var(--text-soft);"></div>
+            <div id="verdictRules"></div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button class="btn primary" id="logReceiptBtn">Append Receipt to Audit Log</button>
+            <button class="btn" id="copyMdBtn">Copy Markdown Sign-Off</button>
+          </div>
+
+          <h3 style="margin-top:8px;">Generated Immutable JSON Receipt</h3>
+          <pre id="simJsonPreview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIT RECEIPTS LEDGER -->
+    <section class="panel" id="panel-receipts">
+      <div class="notice" id="receiptNotice"></div>
+      <div class="grid-4 mb-16" id="receiptKpis"></div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="filterBar"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="exportJsonBtn">Download receipts.json</button>
+            <button class="btn" id="clearLocalBtn">Clear Simulated Additions</button>
+          </div>
+        </div>
+        <div id="receiptList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POLICY RULES ENGINE -->
+    <section class="panel" id="panel-rules">
+      <div class="card">
+        <h2>Deterministic Pre-Flight Policy Rules</h2>
+        <p class="mb-16">Prompts describe what you <em>hope</em> an AI does. Policy rules determine what is <em>allowed</em> to ship.</p>
+        <table>
+          <thead>
+            <tr><th>Rule ID</th><th>Domain</th><th>Condition</th><th>Action</th><th>Approver / Owner</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>PB-FIN-01</code></td><td>FinOps</td><td>Monthly spend delta &gt; +50%</td><td><span class="badge red">BLOCK</span></td><td>VP Product + FinOps</td></tr>
+            <tr><td><code>PB-FIN-02</code></td><td>FinOps</td><td>Monthly spend delta between +21% and +50%</td><td><span class="badge amber">PAUSE</span></td><td>FinOps Lead</td></tr>
+            <tr><td><code>PB-PRV-01</code></td><td>Privacy</td><td>Unmasked customer PII sent to external model</td><td><span class="badge red">BLOCK</span></td><td>Privacy / Legal</td></tr>
+            <tr><td><code>PB-EVL-01</code></td><td>Quality</td><td>Golden eval pass rate &lt; 90%</td><td><span class="badge red">BLOCK</span></td><td>AI Eng Lead</td></tr>
+            <tr><td><code>PB-EVL-02</code></td><td>Quality</td><td>Golden eval pass rate 90% – 94%</td><td><span class="badge amber">PAUSE</span></td><td>Product Lead</td></tr>
+            <tr><td><code>PB-ACT-01</code></td><td>Blast Radius</td><td>Tier 4 (External/Irreversible) without HITL</td><td><span class="badge red">BLOCK</span></td><td>Security + Legal</td></tr>
+            <tr><td><code>PB-ACT-02</code></td><td>Blast Radius</td><td>Tier 3 (Internal Mutate) or Tier 4 with HITL</td><td><span class="badge amber">PAUSE</span></td><td>Domain Ops Owner</td></tr>
+            <tr><td><code>PB-OPS-01</code></td><td>Reliability</td><td>No tested kill switch or rollback path</td><td><span class="badge red">BLOCK</span></td><td>Platform Eng / SRE</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: PM ROLLOUT PLAYBOOK -->
+    <section class="panel" id="panel-playbook">
+      <div class="card">
+        <h2>The 10-Minute PM Pre-Flight Launch Review</h2>
+        <p class="mb-16">Replace vague launch meetings with one repeatable four-step rhythm:</p>
+        <div class="grid-2">
+          <div class="card" style="background:#080e1c;">
+            <h3>1. Classify the Change (2 min)</h3>
+            <p>Is it a prompt tweak, a model upgrade, a new tool permission, or an autonomy jump? Always declare the highest action tier (1–4) honestly.</p>
+          </div>
+          <div class="card" style="background:#080e1c;">
+            <h3>2. Attach Evidence (3 min)</h3>
+            <p>Pull unit-cost projection from <strong>TokenomicsLab</strong>, golden eval pass rate from <strong>EvalGate</strong>, and step/permission ceiling from <strong>DriftLeash</strong>.</p>
+          </div>
+          <div class="card" style="background:#080e1c;">
+            <h3>3. Run PauseButton Gate (2 min)</h3>
+            <p>Generate the deterministic <strong>ALLOW / PAUSE / BLOCK</strong> verdict. If paused, route to the exact approver listed on the receipt instead of calling a 12-person meeting.</p>
+          </div>
+          <div class="card" style="background:#080e1c;">
+            <h3>4. Commit the Receipt (3 min)</h3>
+            <p>Save the JSON receipt in <code>receipts.json</code> (or attach the Markdown summary to the PR). Now leadership and auditors have a clean, timestamped trail.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Built by <strong>Megha Verma</strong> · Enterprise AI &amp; Platform Product Leadership</div>
+      <div>
+        <a href="https://megs2284.github.io/tokenomics-lab-for-pms/" target="_blank" rel="noopener">TokenomicsLab</a> ·
+        <a href="https://megs2284.github.io/evalgate-ai-evals/" target="_blank" rel="noopener">EvalGate</a> ·
+        <a href="https://megs2284.github.io/driftleash-agent-scope/" target="_blank" rel="noopener">DriftLeash</a>
+      </div>
+    </footer>
   </div>
 
   <script>
-    const noticeEl = document.getElementById("notice");
-    const statsEl = document.getElementById("stats");
-    const toolbarEl = document.getElementById("toolbar");
-    const listEl = document.getElementById("list");
+    const LOCAL_KEY = "pausebutton_local_receipts_v1";
+    const FALLBACK_RECEIPTS = [
+      {
+        receipt_id: "PB-2026-1041",
+        timestamp: "2026-12-20T14:22:00Z",
+        workflow: "Support Ticket Auto-Summary v1.4",
+        change_type: "prompt",
+        decision: "ALLOW",
+        spend_delta_pct: 6,
+        eval_pass_pct: 97,
+        action_tier: 2,
+        approvers: [],
+        rules_triggered: ["All deterministic guardrails passed."],
+        reason: "Read/draft scope with tested rollback and strong eval baseline."
+      },
+      {
+        receipt_id: "PB-2026-1042",
+        timestamp: "2026-12-22T09:15:00Z",
+        workflow: "Renewal Risk Escalation Router",
+        change_type: "model",
+        decision: "PAUSE",
+        spend_delta_pct: 32,
+        eval_pass_pct: 93,
+        action_tier: 3,
+        approvers: ["FinOps Lead", "Product Lead", "Domain Ops Owner"],
+        rules_triggered: ["PB-FIN-02 (+32% spend)", "PB-EVL-02 (93% eval)", "PB-ACT-02 (Tier 3 mutate)"],
+        reason: "Model upgrade improves recall but requires FinOps and Ops sign-off."
+      },
+      {
+        receipt_id: "PB-2026-1043",
+        timestamp: "2026-12-26T17:40:00Z",
+        workflow: "Autonomous Customer Refund Agent",
+        change_type: "autonomy",
+        decision: "BLOCK",
+        spend_delta_pct: 58,
+        eval_pass_pct: 88,
+        action_tier: 4,
+        approvers: ["VP Product + FinOps", "Security + Legal", "AI Eng Lead"],
+        rules_triggered: ["PB-FIN-01 (+58% spend)", "PB-EVL-01 (88% eval)", "PB-ACT-01 (Tier 4 without HITL)"],
+        reason: "Cannot ship irreversible external refunds without HITL and >90% eval pass rate."
+      }
+    ];
 
-    let allReceipts = [];
+    let baseReceipts = [];
     let activeFilter = "ALL";
+    let currentReceipt = null;
 
-    function normalizeReceipts(data) {
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.receipts)) return data.receipts;
-      if (data && typeof data === "object") return [data];
-      return [];
+    function getLocalReceipts() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
+    }
+    function allReceipts() {
+      return [...getLocalReceipts(), ...baseReceipts];
     }
 
+    function switchTab(id) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${id}`));
+      if (id === "receipts") renderReceiptsView();
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+
+    // Simulator Engine
+    function evaluateChange() {
+      const workflow = document.getElementById("sName").value.trim() || "Untitled Workflow";
+      const change_type = document.getElementById("sType").value;
+      const spend_delta_pct = Number(document.getElementById("sCost").value);
+      const eval_pass_pct = Number(document.getElementById("sEval").value);
+      const action_tier = Number(document.getElementById("sTier").value);
+      const unmasked_pii = document.getElementById("sPii").checked;
+      const hitl = document.getElementById("sHitl").checked;
+      const rollback = document.getElementById("sRollback").checked;
+
+      document.getElementById("sCostVal").textContent = `+${spend_delta_pct}%`;
+      document.getElementById("sEvalVal").textContent = `${eval_pass_pct}%`;
+
+      const rules = [];
+      const approvers = new Set();
+      let level = 0; // 0 ALLOW, 1 PAUSE, 2 BLOCK
+
+      if (spend_delta_pct > 50) { level = 2; rules.push("PB-FIN-01 [BLOCK]: Spend delta exceeds +50%."); approvers.add("VP Product + FinOps"); }
+      else if (spend_delta_pct > 20) { level = Math.max(level, 1); rules.push("PB-FIN-02 [PAUSE]: Spend delta between +21% and +50%."); approvers.add("FinOps Lead"); }
+
+      if (unmasked_pii) { level = 2; rules.push("PB-PRV-01 [BLOCK]: Unmasked customer PII sent to external model."); approvers.add("Privacy / Legal"); }
+
+      if (eval_pass_pct < 90) { level = 2; rules.push("PB-EVL-01 [BLOCK]: Golden eval pass rate below 90%."); approvers.add("AI Eng Lead"); }
+      else if (eval_pass_pct < 95) { level = Math.max(level, 1); rules.push("PB-EVL-02 [PAUSE]: Eval pass rate borderline (90–94%)."); approvers.add("Product Lead"); }
+
+      if (action_tier === 4 && !hitl) { level = 2; rules.push("PB-ACT-01 [BLOCK]: Tier 4 external/irreversible action requires HITL gate."); approvers.add("Security + Legal"); }
+      else if (action_tier >= 3) { level = Math.max(level, 1); rules.push(`PB-ACT-02 [PAUSE]: Tier ${action_tier} mutation requires domain owner approval.`); approvers.add("Domain Ops Owner"); }
+
+      if (!rollback) { level = 2; rules.push("PB-OPS-01 [BLOCK]: Missing tested kill switch / rollback path."); approvers.add("Platform Eng / SRE"); }
+
+      const decision = level === 2 ? "BLOCK" : level === 1 ? "PAUSE" : "ALLOW";
+      const box = document.getElementById("verdictBox");
+      box.className = `verdict ${decision.toLowerCase()}`;
+      document.getElementById("verdictTitle").textContent = decision;
+      document.getElementById("verdictSub").textContent =
+        decision === "ALLOW" ? "All deterministic guardrails passed. Cleared for production rollout."
+        : decision === "PAUSE" ? `Hold rollout pending sign-off from: ${[...approvers].join(", ")}.`
+        : `Hard stop before production. Remediate blockers and escalate to: ${[...approvers].join(", ")}.`;
+
+      document.getElementById("verdictRules").innerHTML = (rules.length ? rules : ["All FinOps, privacy, eval, and blast-radius checks passed."])
+        .map(r => `<div class="rule-hit">${r}</div>`).join("");
+
+      currentReceipt = {
+        receipt_id: `PB-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        timestamp: new Date().toISOString(),
+        workflow,
+        change_type,
+        decision,
+        spend_delta_pct,
+        eval_pass_pct,
+        action_tier,
+        hitl_enabled: hitl,
+        rollback_tested: rollback,
+        unmasked_pii,
+        approvers: [...approvers],
+        rules_triggered: rules.length ? rules : ["All deterministic guardrails passed."]
+      };
+      document.getElementById("simJsonPreview").textContent = JSON.stringify(currentReceipt, null, 2);
+    }
+
+    ["sName","sType","sCost","sEval","sTier","sPii","sHitl","sRollback"].forEach(id => {
+      document.getElementById(id).addEventListener("input", evaluateChange);
+      document.getElementById(id).addEventListener("change", evaluateChange);
+    });
+
+    document.getElementById("logReceiptBtn").onclick = (e) => {
+      const local = getLocalReceipts();
+      local.unshift(currentReceipt);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(local));
+      e.target.textContent = "Saved to Audit Log!";
+      setTimeout(() => (e.target.textContent = "Append Receipt to Audit Log"), 1300);
+    };
+
+    document.getElementById("copyMdBtn").onclick = async (e) => {
+      const r = currentReceipt;
+      const md = `### PauseButton Pre-Flight Receipt (${r.receipt_id})\n- **Workflow:** ${r.workflow}\n- **Decision:** **${r.decision}**\n- **Spend Delta:** +${r.spend_delta_pct}% | **Eval Pass:** ${r.eval_pass_pct}% | **Action Tier:** Tier ${r.action_tier}\n- **Approvers:** ${r.approvers.join(", ") || "None (Auto-Cleared)"}\n- **Rules:** ${r.rules_triggered.join("; ")}`;
+      await navigator.clipboard.writeText(md);
+      e.target.textContent = "Copied!";
+      setTimeout(() => (e.target.textContent = "Copy Markdown Sign-Off"), 1300);
+    };
+
+    // Receipts Ledger
     function getDecision(r) {
-      return String(r.decision || r.status || r.action || r.outcome || "UNKNOWN").toUpperCase();
+      return String(r.decision || r.status || r.action || "UNKNOWN").toUpperCase();
     }
 
-    function renderStats() {
-      const counts = allReceipts.reduce((acc, r) => {
+    function renderReceiptsView() {
+      const rows = allReceipts();
+      const counts = rows.reduce((a, r) => {
         const d = getDecision(r);
-        acc[d] = (acc[d] || 0) + 1;
-        return acc;
+        a[d] = (a[d] || 0) + 1;
+        return a;
       }, {});
 
-      const cards = [
-        { k: "Total Receipts", v: allReceipts.length },
-        ...Object.entries(counts).map(([k, v]) => ({ k, v }))
-      ];
+      document.getElementById("receiptKpis").innerHTML = [
+        ["Total Receipts", rows.length],
+        ["ALLOW", counts.ALLOW || 0],
+        ["PAUSE", counts.PAUSE || 0],
+        ["BLOCK", counts.BLOCK || 0]
+      ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 
-      statsEl.innerHTML = cards
-        .map(c => `<div class="stat"><div class="k">${c.k}</div><div class="v">${c.v}</div></div>`)
-        .join("");
-    }
+      const filters = ["ALL", ...new Set(rows.map(getDecision))];
+      document.getElementById("filterBar").innerHTML = filters
+        .map(f => `<button class="btn ${f === activeFilter ? "active" : ""}" data-f="${f}">${f}</button>`).join("");
+      document.querySelectorAll("#filterBar button").forEach(b => b.onclick = () => { activeFilter = b.dataset.f; renderReceiptsView(); });
 
-    function renderFilters() {
-      const decisions = ["ALL", ...new Set(allReceipts.map(getDecision))];
-      toolbarEl.innerHTML = decisions
-        .map(d => `<button class="${d === activeFilter ? "active" : ""}" data-filter="${d}">${d}</button>`)
-        .join("");
-
-      toolbarEl.querySelectorAll("button").forEach(btn => {
-        btn.onclick = () => {
-          activeFilter = btn.dataset.filter;
-          renderFilters();
-          renderList();
-        };
-      });
-    }
-
-    function renderList() {
-      const rows = activeFilter === "ALL"
-        ? allReceipts
-        : allReceipts.filter(r => getDecision(r) === activeFilter);
-
-      if (!rows.length) {
-        listEl.innerHTML = `<div class="receipt"><div class="meta">No receipts match "${activeFilter}".</div></div>`;
-        return;
-      }
-
-      listEl.innerHTML = rows.map((r, idx) => {
-        const decision = getDecision(r);
-        const pillClass = decision.toLowerCase();
-        const id = r.id || r.receipt_id || r.workflow || `receipt-${idx + 1}`;
-        const summary = r.reason || r.summary || r.workflow || r.timestamp || "";
-        const ts = r.timestamp ? ` · ${r.timestamp}` : "";
+      const visible = activeFilter === "ALL" ? rows : rows.filter(r => getDecision(r) === activeFilter);
+      document.getElementById("receiptList").innerHTML = visible.map((r, i) => {
+        const d = getDecision(r);
+        const cls = d === "ALLOW" ? "green" : d === "PAUSE" ? "amber" : d === "BLOCK" ? "red" : "accent";
+        const id = r.receipt_id || r.id || `receipt-${i + 1}`;
+        const title = r.workflow || r.summary || r.reason || "Workflow Receipt";
+        const ts = r.timestamp ? r.timestamp.replace("T", " ").slice(0, 19) + "Z" : "";
         return `
-          <article class="receipt">
+          <div class="receipt">
             <div class="receipt-top">
-              <span class="receipt-id">${escapeHtml(String(id))}</span>
+              <div><span class="receipt-id">${id}</span> · <strong style="color:#fff;">${title}</strong></div>
               <div style="display:flex; gap:8px; align-items:center;">
-                <span class="pill ${pillClass}">${escapeHtml(decision)}</span>
-                <button type="button" data-toggle="${idx}">JSON</button>
+                <span class="badge ${cls}">${d}</span>
+                <button class="btn" style="padding:4px 9px; font-size:11.5px;" onclick="document.getElementById('raw-${i}').classList.toggle('hidden')">JSON</button>
               </div>
             </div>
-            <div class="meta">${escapeHtml(String(summary))}${escapeHtml(ts)}</div>
-            <pre id="raw-${idx}">${escapeHtml(JSON.stringify(r, null, 2))}</pre>
-          </article>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll("button[data-toggle]").forEach(btn => {
-        btn.onclick = () => {
-          const pre = document.getElementById(`raw-${btn.dataset.toggle}`);
-          pre.classList.toggle("open");
-        };
-      });
+            <div class="receipt-meta">${ts}${r.spend_delta_pct != null ? ` · Spend: +${r.spend_delta_pct}%` : ""}${r.eval_pass_pct != null ? ` · Eval: ${r.eval_pass_pct}%` : ""}${r.action_tier != null ? ` · Tier ${r.action_tier}` : ""}</div>
+            <pre id="raw-${i}" class="hidden">${JSON.stringify(r, null, 2)}</pre>
+          </div>`;
+      }).join("") || `<p style="color:var(--muted); font-size:13px;">No receipts match "${activeFilter}".</p>`;
     }
 
-    function escapeHtml(str) {
-      return str
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(allReceipts(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "receipts.json"; a.click(); URL.revokeObjectURL(url);
+    };
 
-    async function load() {
+    document.getElementById("clearLocalBtn").onclick = () => {
+      localStorage.removeItem(LOCAL_KEY);
+      renderReceiptsView();
+    };
+
+    async function loadBaseReceipts() {
       try {
         const res = await fetch("./receipts.json", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        allReceipts = normalizeReceipts(data);
-        renderStats();
-        renderFilters();
-        renderList();
-      } catch (err) {
-        noticeEl.style.display = "block";
-        noticeEl.textContent = `Could not load ./receipts.json (${err.message}). Serve this folder over HTTP or GitHub Pages so fetch() can read receipts.json.`;
-        renderStats();
-        renderList();
+        baseReceipts = Array.isArray(data) ? data : (Array.isArray(data.receipts) ? data.receipts : [data]);
+      } catch {
+        baseReceipts = FALLBACK_RECEIPTS;
+        const n = document.getElementById("receiptNotice");
+        n.style.display = "block";
+        n.textContent = "Showing built-in sample receipts (deploy to GitHub Pages to load live ./receipts.json).";
       }
+      renderReceiptsView();
     }
 
-    load();
+    evaluateChange();
+    loadBaseReceipts();
   </script>
 </body>
 </html>
